@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: apiforge-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-apiforge}
+      POSTGRES_USER: ${POSTGRES_USER:-apiforge}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-apiforge_secret}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - apiforge_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-apiforge} -d ${POSTGRES_DB:-apiforge}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: apiforge-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-apiforge}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-apiforge}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-apiforge_secret}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-apiforge-super-secret-signing-key-change-in-prod-2026-32bytes}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:3000}
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: apiforge-frontend
+    depends_on:
+      - backend
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8080}
+    ports:
+      - "5173:5173"
+
+volumes:
+  apiforge_pgdata:
