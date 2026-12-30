@@ -25,6 +25,7 @@ docker compose up -d postgres
 cd apiforge/backend
 mvn spring-boot:run
 ```
+*(Or run without PostgreSQL/Docker using the in-memory H2 `local` profile: `mvn spring-boot:run "-Dspring-boot.run.profiles=dev,local"`.)*
 - Backend API: `http://localhost:8080`
 - Swagger UI: `http://localhost:8080/swagger-ui.html`
 - Health: `http://localhost:8080/actuator/health`

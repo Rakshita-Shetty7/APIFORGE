@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
+@Transactional(readOnly = true)
 public class EnvironmentService {
     private final EnvironmentRepository environmentRepository;
     private final AccessControlService accessControl;

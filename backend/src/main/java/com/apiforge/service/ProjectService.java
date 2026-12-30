@@ -15,6 +15,7 @@ import java.util.Locale;
 import java.util.UUID;
 
 @Service
+@Transactional(readOnly = true)
 public class ProjectService {
     private final ProjectRepository projectRepository;
     private final EnvironmentRepository environmentRepository;

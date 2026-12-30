@@ -8,6 +8,7 @@ import com.apiforge.repository.EnvironmentRepository;
 import com.apiforge.repository.ProjectRepository;
 import com.apiforge.service.AccessControlService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.ZoneOffset;
 import java.util.LinkedHashMap;
@@ -15,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 @Service
+@Transactional(readOnly = true)
 public class AnalyticsService {
     private final ProjectRepository projectRepository;
     private final EnvironmentRepository environmentRepository;
